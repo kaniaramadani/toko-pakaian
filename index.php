@@ -1,6 +1,13 @@
 <?php
 
+session_start();
+
 require_once 'Database.php';
+require_once 'Authentication.php';
+require_once 'Authorization.php';
+
+// Hanya admin yang boleh membuka dashboard ini
+Authorization::requireRole('admin');
 
 $db = Database::connect();
 
@@ -121,10 +128,11 @@ class Pakaian extends Produk {
 // MEMBUAT OBJECT
 // ======================================
 
+// Mengambil identitas admin dari session login
 $admin = new Admin(
-    "Kania",
-    "admin",
-    "admin123"
+    $_SESSION['user']['nama'],
+    $_SESSION['user']['username'],
+    ''
 );
 
 $pakaian = new Pakaian(
@@ -192,13 +200,16 @@ $totalPelanggan = $db->query(
             color: #444;
         }
 
-        /* HEADER */
-
         header {
             background: linear-gradient(135deg, #db2777, #f472b6);
             color: white;
             padding: 30px 45px;
             box-shadow: 0 4px 15px rgba(219,39,119,0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
         }
 
         header h1 {
@@ -211,15 +222,26 @@ $totalPelanggan = $db->query(
             font-size: 14px;
         }
 
-        /* CONTAINER */
+        .btn-logout {
+            background: white;
+            color: #db2777;
+            padding: 11px 20px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .btn-logout:hover {
+            background: #fce7f3;
+            transform: translateY(-2px);
+        }
 
         .container {
             width: 90%;
             max-width: 1300px;
             margin: 35px auto;
         }
-
-        /* WELCOME */
 
         .welcome {
             background: white;
@@ -239,8 +261,6 @@ $totalPelanggan = $db->query(
             margin-bottom: 5px;
             color: #777;
         }
-
-        /* DASHBOARD */
 
         .cards {
             display: grid;
@@ -278,8 +298,6 @@ $totalPelanggan = $db->query(
             margin-bottom: 12px;
         }
 
-        /* SECTION */
-
         .section {
             background: white;
             padding: 30px;
@@ -294,8 +312,6 @@ $totalPelanggan = $db->query(
             margin-bottom: 25px;
             font-size: 21px;
         }
-
-        /* TABLE */
 
         table {
             width: 100%;
@@ -327,8 +343,6 @@ $totalPelanggan = $db->query(
             font-size: 12px;
             font-weight: bold;
         }
-
-        /* FOOTER */
 
         footer {
             background: #fce7f3;
@@ -364,9 +378,14 @@ $totalPelanggan = $db->query(
 
     <header>
 
-        <h1>FASHION STORE ♡</h1>
+        <div>
+            <h1>FASHION STORE ♡</h1>
+            <p>Sistem Informasi Penjualan Toko Pakaian</p>
+        </div>
 
-        <p>Sistem Informasi Penjualan Toko Pakaian</p>
+        <a href="logout.php" class="btn-logout">
+            Logout
+        </a>
 
     </header>
 
@@ -385,6 +404,10 @@ $totalPelanggan = $db->query(
             <p>
                 Username:
                 <?= htmlspecialchars($dataAdmin['username']); ?>
+            </p>
+
+            <p>
+                Role: Admin
             </p>
 
             <p>
@@ -584,13 +607,9 @@ $totalPelanggan = $db->query(
 
     <footer>
 
-        <p>
-            ♡ 2026 Fashion Store ♡
-        </p>
+        <p>♡ 2026 Fashion Store ♡</p>
 
-        <p>
-            Sistem Informasi Penjualan Toko Pakaian
-        </p>
+        <p>Sistem Informasi Penjualan Toko Pakaian</p>
 
     </footer>
 
